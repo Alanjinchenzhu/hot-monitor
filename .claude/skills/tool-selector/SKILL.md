@@ -1,6 +1,6 @@
 ---
 name: tool-selector
-description: 工具选择指南。当需要决定使用哪个 MCP 工具或 Skill 时必须参考此指南。包括 Docker MCP、Firecrawl MCP、Context7 MCP 的使用时机，以及 frontend-design、vue、vitest、vite、canvas-design、skill-creator 等 Skill 的触发场景。用户询问"用什么工具"、"怎么选择工具"、"什么时候用 X"时自动触发。
+description: 工具选择指南。当需要决定使用哪个 MCP 工具或 Skill 时必须参考此指南。包括 Docker MCP、Firecrawl MCP、Context7 MCP、GitHub MCP、Gitee MCP 的使用时机，以及 frontend-design、vue、vitest、vite、canvas-design、skill-creator 等 Skill 的触发场景。用户询问"用什么工具"、"怎么选择工具"、"什么时候用 X"时自动触发。
 ---
 
 # 工具选择指南
@@ -74,6 +74,93 @@ description: 工具选择指南。当需要决定使用哪个 MCP 工具或 Skil
 1. 先调用 `resolve-library-id` 获取文档 ID
 2. 再调用 `query-docs` 查询具体问题
 
+### 2.4 GitHub MCP
+
+| 工具 | 触发场景 | 使用示例 |
+|------|---------|---------|
+| `create_repository` | 创建新的 GitHub 仓库 | "在 GitHub 创建一个新仓库" |
+| `search_repositories` | 搜索 GitHub 仓库 | "搜索 React 相关的热门仓库" |
+| `get_repository` | 获取仓库详细信息 | "查看某个仓库的详情" |
+| `fork_repository` | Fork 仓库 | "Fork 这个仓库到我的账号" |
+| `create_branch` | 创建分支 | "在仓库中创建新分支" |
+| `create_pull_request` | 创建 Pull Request | "提交 PR 到主仓库" |
+| `get_pull_request` | 获取 PR 详情 | "查看 PR 的详细信息" |
+| `list_commits` | 查看提交历史 | "查看仓库的提交记录" |
+| `get_file_contents` | 获取文件内容 | "读取仓库中的某个文件" |
+| `push_files` | 推送文件到仓库 | "提交代码到 GitHub" |
+| `create_issue` | 创建 Issue | "创建一个 Bug 报告" |
+| `list_issues` | 列出 Issues | "查看仓库的 Issue 列表" |
+| `update_issue` | 更新 Issue | "修改 Issue 状态" |
+| `add_issue_comment` | 添加 Issue 评论 | "在 Issue 下发表评论" |
+| `search_issues` | 搜索 Issues | "搜索包含关键词的 Issue" |
+| `create_or_update_file` | 创建或更新文件 | "更新仓库中的文件" |
+| `get_tree` | 获取目录树 | "查看仓库目录结构" |
+| `get_branch` | 获取分支信息 | "查看分支详情" |
+| `list_branches` | 列出所有分支 | "查看仓库的所有分支" |
+| `get_me` | 获取当前用户信息 | "查看我的 GitHub 账号信息" |
+
+**GitHub MCP 典型使用场景**:
+- 创建和管理代码仓库
+- 提交代码、创建 PR
+- 管理 Issues 和项目协作
+- 查看代码历史和分支
+
+**配置要求**:
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_TOKEN": "ghp_xxxx"
+      }
+    }
+  }
+}
+```
+
+### 2.5 Gitee MCP
+
+| 工具 | 触发场景 | 使用示例 |
+|------|---------|---------|
+| `create_repository` | 创建新的 Gitee 仓库 | "在 Gitee 创建一个新仓库" |
+| `get_repository` | 获取仓库详细信息 | "查看 Gitee 仓库详情" |
+| `fork_repository` | Fork 仓库 | "Fork 这个 Gitee 仓库" |
+| `create_branch` | 创建分支 | "在 Gitee 仓库中创建分支" |
+| `get_file_contents` | 获取文件内容 | "读取 Gitee 仓库中的文件" |
+| `create_or_update_file` | 创建或更新文件 | "提交代码到 Gitee" |
+| `push_files` | 批量推送文件 | "批量提交多个文件" |
+| `list_commits` | 查看提交历史 | "查看 Gitee 仓库的提交记录" |
+| `get_branch` | 获取分支信息 | "查看 Gitee 分支详情" |
+| `list_branches` | 列出所有分支 | "查看 Gitee 仓库的所有分支" |
+| `create_issue` | 创建 Issue | "在 Gitee 创建 Issue" |
+| `list_issues` | 列出 Issues | "查看 Gitee 的 Issue 列表" |
+| `update_issue` | 更新 Issue | "修改 Gitee Issue 状态" |
+| `get_user` | 获取用户信息 | "查看 Gitee 账号信息" |
+| `search_repositories` | 搜索仓库 | "搜索 Gitee 上的仓库" |
+
+**Gitee MCP 典型使用场景**:
+- 国内代码托管和协作
+- 创建和管理 Gitee 仓库
+- 提交代码、管理分支
+- Issue 跟踪和项目管理
+
+**配置要求**:
+```json
+{
+  "mcpServers": {
+    "gitee": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gitee"],
+      "env": {
+        "GITEE_ACCESS_TOKEN": "xxxx"
+      }
+    }
+  }
+}
+```
+
 ---
 
 ## 三、工具选择决策树
@@ -91,6 +178,11 @@ description: 工具选择指南。当需要决定使用哪个 MCP 工具或 Skil
     │   ├─ 数据库操作 → 直接编写 Prisma 代码
     │   ├─ API 开发 → 直接编写 Express 代码
     │   └─ 技术文档查询 → Context7 MCP
+    │
+    ├─ Git/代码托管相关？
+    │   ├─ GitHub 仓库操作 → GitHub MCP
+    │   ├─ Gitee 仓库操作 → Gitee MCP
+    │   └─ 双仓库推送 → GitHub MCP + Gitee MCP
     │
     ├─ 部署运维相关？
     │   ├─ 容器管理 → Docker MCP
@@ -118,3 +210,60 @@ description: 工具选择指南。当需要决定使用哪个 MCP 工具或 Skil
 | "抓取网页内容" | Firecrawl MCP |
 | "查询 React 文档" | Context7 MCP |
 | "Prisma 怎么用" | Context7 MCP |
+| "创建 GitHub 仓库" | GitHub MCP |
+| "提交代码到 GitHub" | GitHub MCP |
+| "创建 Gitee 仓库" | Gitee MCP |
+| "提交代码到 Gitee" | Gitee MCP |
+| "双仓库推送" | GitHub MCP + Gitee MCP |
+| "查看 GitHub PR" | GitHub MCP |
+| "创建 Issue" | GitHub MCP / Gitee MCP |
+
+---
+
+## 五、双仓库推送流程
+
+当用户要求"提交代码"或"推送到远程仓库"时：
+
+```
+1. 检查本地 Git 状态
+   └─ git status
+
+2. 检查远程仓库配置
+   └─ git remote -v
+
+3. 如果没有远程仓库
+   ├─ GitHub: 使用 GitHub MCP 创建仓库
+   └─ Gitee: 使用 Gitee MCP 创建仓库
+
+4. 配置远程仓库
+   ├─ git remote add github https://github.com/user/repo.git
+   └─ git remote add gitee https://gitee.com/user/repo.git
+
+5. 推送代码
+   ├─ git push github main
+   └─ git push gitee main
+```
+
+---
+
+## 六、Token 获取指南
+
+### GitHub Token
+
+1. 访问 https://github.com/settings/tokens
+2. 点击 "Generate new token (classic)"
+3. 勾选权限：
+   - `repo` (完整仓库访问)
+   - `workflow` (GitHub Actions)
+   - `user` (用户信息)
+4. 生成并保存 Token
+
+### Gitee Token
+
+1. 访问 https://gitee.com/profile/personal_access_tokens
+2. 点击 "生成新令牌"
+3. 勾选权限：
+   - `projects` (项目)
+   - `pull_requests` (PR)
+   - `issues` (Issue)
+4. 生成并保存 Token

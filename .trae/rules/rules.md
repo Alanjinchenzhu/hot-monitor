@@ -89,32 +89,33 @@ OPENROUTER_API_KEY=your-api-key
 
 ---
 
-## 四、MCP 工具指南
+## 四、MCP 工具
 
-> 详细使用说明请参考 **tool-selector** skill
+> **详细使用说明请参考 `tool-selector` skill**
 
-### 4.1 Docker MCP
+### 4.1 已安装的 MCP
 
-| 场景 | 工具 |
-|------|------|
-| 查看容器状态 | `mcp_docker_list_containers` |
-| 启动容器 | `mcp_docker_run_container` |
-| 构建镜像 | `mcp_docker_build_image` |
-| 查看日志 | `mcp_docker_fetch_container_logs` |
+| MCP | 工具数量 | 用途 |
+|-----|---------|------|
+| **Docker MCP** | 19 | 容器管理、镜像构建、日志查看 |
+| **Context7 MCP** | 2 | 技术文档查询、代码示例搜索 |
+| **Firecrawl MCP** | 3 | 网页抓取、内容提取 |
 
-### 4.2 Firecrawl MCP
+### 4.2 常用场景
 
-| 场景 | 工具 |
-|------|------|
-| 抓取网页 | `mcp_firecrawl_scrape` |
-| 检查任务状态 | `mcp_firecrawl_check_crawl_status` |
+| 场景 | 推荐工具 |
+|------|---------|
+| 启动开发容器 (Redis/MySQL) | Docker MCP |
+| 查看容器日志 | Docker MCP |
+| 查询技术文档 | Context7 MCP |
+| 抓取网页内容 | Firecrawl MCP |
 
-### 4.3 Context7 MCP
+### 4.3 未安装的 MCP
 
-| 场景 | 工具 |
-|------|------|
-| 查找文档 ID | `mcp_context7_resolve-library-id` |
-| 查询文档 | `mcp_context7_query-docs` |
+| MCP | 用途 | 安装命令 |
+|-----|------|---------|
+| GitHub MCP | GitHub 仓库管理 | `npx @modelcontextprotocol/server-github` |
+| Gitee MCP | Gitee 仓库管理 | `npx @modelcontextprotocol/server-gitee` |
 
 ---
 
