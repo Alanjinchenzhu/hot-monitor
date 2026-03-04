@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  topics        Topic[]
+  alerts        Alert[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// 数据源配置表
+model Source {
+  id           String     @id @default(cuid())
+  name         String
+  type         SourceType @unique
+  config       String
+  isActive     Boolean    @default(true)
+  lastSyncAt   DateTime?
+  syncStatus   SyncStatus @default(IDLE)
+  errorMessage String?
+
+  topics   TopicSource[]
+  contents Content[]
+
+  @@map("sources")
+}
+
+enum SourceType {
+  TWITTER
+  WEIBO
+  HACKERNEWS
+  BILIBILI
+  REDDIT
+  ZHIHU
+  JUEJIN
+  V2EX
+  RSS
+}
+
+enum SyncStatus {
+  IDLE
+  SYNCING
+  SUCCESS
+  FAILED
+}
+
+// 话题监控表
+model Topic {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  keywords    String
+  isActive    Boolean @default(true)
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contents    Content[]
+  alerts      Alert[]
+  sources     TopicSource[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("topics")
+}
+
+// 话题与数据源关联表
+model TopicSource {
+  id       String @id @default(cuid())
+  topicId  String
+  topic    Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  sourceId String
+  source   Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([topicId, sourceId])
+  @@map("topic_sources")
+}
+
+// 热点内容表
+model Content {
+  id             String      @id @default(cuid())
+  title          String
+  summary        String?
+  originalText   String?
+  sourceUrl      String
+  sourceType     SourceType
+  sourceId       String
+  author         String?
+  publishedAt    DateTime?
+  collectedAt    DateTime    @default(now())
+
+  // AI 分析结果
+  relevanceScore  Float?
+  importanceLevel Int?
+  sentiment       Sentiment?
+  keywords        String?
+  isVerified      Boolean?
+
+  source        Source   @relation(fields: [sourceId], references: [id])
+  topicId       String?
+  topic         Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([sourceType, collectedAt])
+  @@index([topicId])
+  @@map("contents")
+}
+
+enum Sentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+// 通知规则表
+model Alert {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  condition   String
+  channels    String
+  schedule    String?
+  isActive    Boolean  @default(true)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId     String?
+  topic       Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("alerts")
+}
+
+// 通知记录表
+model Notification {
+  id          String              @id @default(cuid())
+  type        NotificationType
+  status      NotificationStatus  @default(PENDING)
+  contentData String
+  error       String?
+  sentAt      DateTime?
+
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentId String?
+  content   Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  alertId   String?
+  alert     Alert?    @relation(fields: [alertId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  WEBSOCKET
+  EMAIL
+  WEBHOOK
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// 采集任务表
+model CollectionTask {
+  id         String     @id @default(cuid())
+  sourceType SourceType
+  query      String
+  status     TaskStatus @default(PENDING)
+  lastRunAt  DateTime?
+  nextRunAt  DateTime?
+  interval   Int        @default(60)
+  isActive   Boolean    @default(true)
+
+  results CollectionResult[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("collection_tasks")
+}
+
+enum TaskStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// 采集结果表
+model CollectionResult {
+  id         String     @id @default(cuid())
+  taskId     String
+  task       CollectionTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  itemCount  Int
+  status     TaskStatus
+  error      String?
+  startedAt  DateTime   @default(now())
+  finishedAt DateTime?
+
+  @@map("collection_results")
+}
